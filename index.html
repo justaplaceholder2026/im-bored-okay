@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#1a1a2e;padding:1.5rem;display:flex;flex-direction:column;gap:2rem;}
+.lb-wrap{background:#14181c;border-radius:12px;padding:1.25rem;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+.lb-header{display:flex;align-items:center;gap:10px;margin-bottom:1rem;}
+.lb-logo{font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#00e054;display:flex;align-items:center;gap:6px;margin-left:auto;}
+.lb-dot{width:8px;height:8px;border-radius:50%;background:#00e054;}
+.lb-dot2{background:#40bcf4;}
+.lb-dot3{background:#ff8000;}
+.lb-section-title{font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#9ab;}
+.lb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.lb-film{position:relative;cursor:pointer;}
+.lb-poster{width:100%;aspect-ratio:2/3;border-radius:4px;object-fit:cover;display:block;background:#2c3440;}
+.lb-poster-placeholder{width:100%;aspect-ratio:2/3;border-radius:4px;background:#2c3440;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;border:1.5px dashed #456;}
+.lb-poster-placeholder span{font-size:10px;color:#678;text-align:center;line-height:1.3;}
+.lb-overlay{position:absolute;inset:0;border-radius:4px;background:linear-gradient(to top,rgba(0,0,0,0.85) 0%,transparent 50%);display:flex;align-items:flex-end;padding:6px;opacity:0;transition:opacity 0.15s;}
+.lb-film:hover .lb-overlay{opacity:1;}
+.lb-film-title{font-size:13px;font-weight:600;color:#fff;line-height:1.3;}
+.lb-rating{display:flex;gap:1px;margin-top:3px;}
+.lb-star{color:#00e054;font-size:11px;}
+.lb-username{font-size:13px;font-weight:600;color:#fff;margin-bottom:2px;}
+.lb-handle{font-size:11px;color:#678;}
+.lb-avatar{width:36px;height:36px;border-radius:50%;background:#2c3440;border:2px solid #456;display:flex;align-items:center;justify-content:center;font-size:14px;color:#9ab;font-weight:600;overflow:hidden;}
+.sz-wrap{background:#0f1117;border-radius:12px;padding:1.25rem;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+.sz-header{display:flex;align-items:center;gap:10px;margin-bottom:1rem;}
+.sz-logo{font-size:12px;font-weight:700;letter-spacing:0.05em;color:#fff;margin-left:auto;}
+.sz-logo span{color:#7c6af7;}
+.sz-section-title{font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#555;}
+.sz-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.sz-show{position:relative;cursor:pointer;}
+.sz-poster{width:100%;aspect-ratio:2/3;border-radius:6px;object-fit:cover;display:block;background:#1e2130;}
+.sz-poster-placeholder{width:100%;aspect-ratio:2/3;border-radius:6px;background:#1e2130;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;border:1.5px dashed #333;}
+.sz-poster-placeholder span{font-size:10px;color:#444;text-align:center;line-height:1.3;}
+.sz-overlay{position:absolute;inset:0;border-radius:6px;background:linear-gradient(to top,rgba(0,0,0,0.9) 0%,transparent 55%);display:flex;align-items:flex-end;padding:7px;opacity:0;transition:opacity 0.15s;}
+.sz-show:hover .sz-overlay{opacity:1;}
+.sz-show-title{font-size:13px;font-weight:600;color:#fff;line-height:1.3;}
+.sz-badge{font-size:10px;font-weight:700;background:#7c6af7;color:#fff;border-radius:3px;padding:2px 5px;margin-top:4px;display:inline-block;}
+.sz-username{font-size:13px;font-weight:600;color:#fff;margin-bottom:2px;}
+.sz-handle{font-size:11px;color:#444;}
+.sz-avatar{width:36px;height:36px;border-radius:50%;background:#1e2130;border:2px solid #333;display:flex;align-items:center;justify-content:center;font-size:14px;color:#555;font-weight:600;overflow:hidden;}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:50;display:flex;align-items:center;justify-content:center;}
+.modal{background:#1e2430;border-radius:10px;padding:1.25rem;width:300px;border:0.5px solid #334;}
+.modal h3{font-size:14px;font-weight:600;color:#fff;margin-bottom:12px;}
+.modal input{width:100%;background:#0f1117;border:0.5px solid #334;border-radius:6px;padding:8px 10px;font-size:13px;color:#fff;margin-bottom:8px;outline:none;font-family:inherit;}
+.modal input::placeholder{color:#456;}
+.modal input:focus{border-color:#556;}
+.modal-hint{font-size:11px;color:#567;margin-bottom:10px;line-height:1.4;}
+.modal-actions{display:flex;gap:8px;margin-top:4px;}
+.modal-btn{flex:1;padding:8px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:inherit;}
+.modal-save{background:#00e054;color:#14181c;}
+.modal-save-sz{background:#7c6af7;color:#fff;}
+.modal-cancel{background:#2c3440;color:#9ab;}
+</style>
+</head>
+<body>
+
+<div class="lb-wrap">
+  <div class="lb-header">
+    <div class="lb-avatar" id="lb-avatar-wrap">
+  <img src="https://i.pinimg.com/736x/03/fb/e1/03fbe140b67584a5f8572090e318b89f.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+</div>
+    <div>
+      <div class="lb-username" id="lb-username">Madé</div>
+      <div class="lb-handle" id="lb-handle">@zacholantern</div>
+    </div>
+    <div style="margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+      <div class="lb-logo"><div class="lb-dot"></div><div class="lb-dot lb-dot2"></div><div class="lb-dot lb-dot3"></div>letterboxd</div>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <span class="lb-section-title">favorite films</span>
+        <button onclick="openProfileEdit('lb')" style="background:none;border:none;color:#456;font-size:11px;cursor:pointer;padding:0;font-family:inherit;">edit profile</button>
+      </div>
+    </div>
+  </div>
+  <div class="lb-grid" id="lb-grid"></div>
+</div>
+
+<div class="sz-wrap">
+  <div class="sz-header">
+ <div class="sz-avatar" id="sz-avatar-wrap">
+  <img src="https://i.pinimg.com/736x/c3/17/c2/c317c2bcc204b67fa5332c69c332842a.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+</div>
+    <div>
+      <div class="sz-username" id="sz-username">Madé</div>
+      <div class="sz-handle" id="sz-handle">@zacholantern</div>
+    </div>
+    <div style="margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+      <div class="sz-logo">serial<span>izd</span></div>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <span class="sz-section-title">top shows</span>
+        <button onclick="openProfileEdit('sz')" style="background:none;border:none;color:#333;font-size:11px;cursor:pointer;padding:0;font-family:inherit;">edit profile</button>
+      </div>
+    </div>
+  </div>
+  <div class="sz-grid" id="sz-grid"></div>
+</div>
+
+<script>
+var lbData = [
+  {title:'Everything Everywhere All At Once (2022)',poster:'https://image.tmdb.org/t/p/w500/u68AjlvlutfEIcpmbYpKcdi09ut.jpg',rating:5},
+  {title:'The Holdovers (2022)',poster:'https://image.tmdb.org/t/p/w500/VHSzNBTwxV8vh7wylo7O9CLdac.jpg',rating:5},
+  {title:'The Perks of Being a Wallflower (2012)',poster:'https://image.tmdb.org/t/p/w500/aKCvdFFF5n80P2VdS7d8YBwbCjh.jpg',rating:5},
+  {title:'Little Fish (2020)',poster:'https://image.tmdb.org/t/p/w500/8AYQ7vyUI2HVLEKH7niFvJ1AdZp.jpg',rating:5}
+];
+var szData = [
+  {title:'Normal People (2020)',poster:'https://image.tmdb.org/t/p/w500/c4mk4EQVIM11yd3W43DDdqDazDU.jpg',badge:'#1'},
+  {title:'Ask 101 (2020)',poster:'https://image.tmdb.org/t/p/w500/pvXfFqcaumvf6BgQHSFQ5n4Fgk0.jpg',badge:'#2'},
+  {title:'Superstore (2015)',poster:'https://image.tmdb.org/t/p/w500/2tpY5qIYwH85njvjI5BnH4VNA6p.jpg',badge:'#3'},
+  {title:'Brooklyn Nine-Nine (2013)',poster:'https://image.tmdb.org/t/p/w500/A3SymGlOHefSKbz1bCOz56moupS.jpg',badge:'#4'}
+];
+var editing = null;
+
+function renderLb() {
+  var g = document.getElementById('lb-grid');
+  g.innerHTML = lbData.map(function(f,i) {
+    var stars = '';
+    for(var s=0;s<5;s++) stars += '<span class="lb-star">'+(s<f.rating?'★':'☆')+'</span>';
+    var img = f.poster
+      ? '<img class="lb-poster" src="'+f.poster+'" alt="'+f.title+'">'
+      : '<div class="lb-poster-placeholder"><span>click to<br>add poster</span></div>';
+    return '<div class="lb-film" onclick="openEdit(\'lb\','+i+')">'
+      +img
+      +'<div class="lb-overlay"><div><div class="lb-film-title">'+f.title+'</div><div class="lb-rating">'+stars+'</div></div></div>'
+      +'</div>';
+  }).join('');
+}
+
+function renderSz() {
+  var g = document.getElementById('sz-grid');
+  g.innerHTML = szData.map(function(s,i) {
+    var img = s.poster
+      ? '<img class="sz-poster" src="'+s.poster+'" alt="'+s.title+'">'
+      : '<div class="sz-poster-placeholder"><span>click to<br>add poster</span></div>';
+    return '<div class="sz-show" onclick="openEdit(\'sz\','+i+')">'
+      +img
+      +'<div class="sz-overlay"><div><div class="sz-show-title">'+s.title+'</div><span class="sz-badge">'+s.badge+'</span></div></div>'
+      +'</div>';
+  }).join('');
+}
+
+function openEdit(type, idx) {
+  editing = {type:type, idx:idx};
+  var d = type==='lb' ? lbData[idx] : szData[idx];
+  var isLb = type==='lb';
+  var extraField = isLb
+    ? '<input type="number" id="modal-rating" min="1" max="5" value="'+d.rating+'" placeholder="rating (1-5)">'
+    : '<input type="text" id="modal-badge" value="'+d.badge+'" placeholder="badge e.g. #1, all time fave">';
+  var html = '<div class="modal-bg" id="modal" onclick="closeModal(event)">'
+    +'<div class="modal">'
+    +'<h3>edit '+(isLb?'film':'show')+'</h3>'
+    +'<input type="text" id="modal-title" value="'+d.title+'" placeholder="title">'
+    +'<input type="text" id="modal-poster" value="'+(d.poster||'')+'" placeholder="poster image URL">'
+    +'<div class="modal-hint">paste any image URL — right-click a poster image online → copy image address → paste here</div>'
+    +extraField
+    +'<div class="modal-actions">'
+    +'<button class="modal-btn modal-cancel" onclick="closeModalBtn()">cancel</button>'
+    +'<button class="modal-btn '+(isLb?'modal-save':'modal-save-sz')+'" onclick="saveEdit()">save</button>'
+    +'</div></div></div>';
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+function openProfileEdit(type) {
+  editing = {type:'profile', subtype:type};
+  var isLb = type==='lb';
+  var uname = document.getElementById(type+'-username').textContent;
+  var handle = document.getElementById(type+'-handle').textContent;
+  var html = '<div class="modal-bg" id="modal" onclick="closeModal(event)">'
+    +'<div class="modal">'
+    +'<h3>edit profile</h3>'
+    +'<input type="text" id="modal-uname" value="'+uname+'" placeholder="display name">'
+    +'<input type="text" id="modal-handle" value="'+handle+'" placeholder="@handle">'
+    +'<input type="text" id="modal-avatar" value="" placeholder="avatar image URL (optional)">'
+    +'<div class="modal-hint">leave avatar blank to keep initials</div>'
+    +'<div class="modal-actions">'
+    +'<button class="modal-btn modal-cancel" onclick="closeModalBtn()">cancel</button>'
+    +'<button class="modal-btn '+(isLb?'modal-save':'modal-save-sz')+'" onclick="saveProfile()">save</button>'
+    +'</div></div></div>';
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+function saveEdit() {
+  var e = editing;
+  var title = document.getElementById('modal-title').value.trim() || (e.type==='lb'?'film':'show');
+  var poster = document.getElementById('modal-poster').value.trim();
+  if(e.type==='lb') {
+    var rating = Math.min(5,Math.max(1,parseInt(document.getElementById('modal-rating').value)||5));
+    lbData[e.idx] = {title:title, poster:poster, rating:rating};
+    renderLb();
+  } else {
+    var badge = document.getElementById('modal-badge').value.trim() || '#'+(e.idx+1);
+    szData[e.idx] = {title:title, poster:poster, badge:badge};
+    renderSz();
+  }
+  removeModal();
+}
+
+function saveProfile() {
+  var t = editing.subtype;
+  var uname = document.getElementById('modal-uname').value.trim() || 'yourname';
+  var handle = document.getElementById('modal-handle').value.trim() || '@handle';
+  var avatar = document.getElementById('modal-avatar').value.trim();
+  document.getElementById(t+'-username').textContent = uname;
+  document.getElementById(t+'-handle').textContent = handle;
+  var initials = uname.split(' ').map(function(w){return w[0]||'';}).join('').substring(0,2).toUpperCase();
+  var avatarWrap = document.getElementById(t+'-avatar-wrap');
+  if(avatar) {
+    avatarWrap.innerHTML = '<img src="'+avatar+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">';
+  } else {
+    avatarWrap.innerHTML = '<span>'+initials+'</span>';
+  }
+  removeModal();
+}
+
+function closeModal(e) { if(e.target.id==='modal') removeModal(); }
+function closeModalBtn() { removeModal(); }
+function removeModal() { var m=document.getElementById('modal'); if(m) m.remove(); editing=null; }
+
+renderLb();
+renderSz();
+</script>
+</body>
+</html>
